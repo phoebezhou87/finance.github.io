@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信用工具分类大师 - 课前任务检测</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #ffd700;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        /* 开始界面 */
+        .start-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .start-screen h2 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .rules {
+            background: #f0f4f8;
+            border-left: 4px solid #2a5298;
+            padding: 20px;
+            margin: 30px auto;
+            max-width: 600px;
+            text-align: left;
+            border-radius: 8px;
+        }
+
+        .rules h3 {
+            color: #2a5298;
+            margin-bottom: 15px;
+        }
+
+        .rules ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rules li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #555;
+        }
+
+        .rules li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #2a5298;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* 游戏界面 */
+        .game-screen {
+            display: none;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .score-display {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .timer {
+            color: #e74c3c;
+            font-size: 1.2em;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .tools-pool {
+            background: #f0f4f8;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .tools-pool h3 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .tool-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: move;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .tool-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        .tool-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .categories-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .category-box {
+            background: white;
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 120px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .category-box.drag-over {
+            background: #f0f8ff;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .category-box.correct {
+            border-color: #27ae60;
+            border-style: solid;
+            background: #f0fff4;
+        }
+
+        .category-box.wrong {
+            border-color: #e74c3c;
+            border-style: solid;
+            background: #fff0f0;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .category-title {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #2c3e50;
+        }
+
+        .category-desc {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            background: #ecf0f1;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .dropped-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 60px;
+        }
+
+        .dropped-tool {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .remove-btn {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        /* 特征匹配关卡 */
+        .feature-match {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .match-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .match-item:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+        }
+
+        .match-item.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .match-item.matched {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+            cursor: default;
+        }
+
+        .match-item.error {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* 结果界面 */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .result-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 3em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .feedback-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .feedback-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .feedback-item.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .feedback-item.wrong {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .detail-table th,
+        .detail-table td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .detail-table th {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .detail-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .badge-short { background: #e3f2fd; color: #1976d2; }
+        .badge-medium { background: #fff3e0; color: #f57c00; }
+        .badge-long { background: #fce4ec; color: #c2185b; }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            .match-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>💰 信用工具分类大师</h1>
+            <p>课前任务完成情况检测 - 信用工具市场对比调研</p>
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="content">
+            <!-- 开始界面 -->
+            <div class="start-screen" id="startScreen">
+                <h2>🎮 准备好检验你的课前作业了吗？</h2>
+                <p style="color: #666; margin-bottom: 30px; font-size: 1.1em;">
+                    基于调研任务：制作"信用工具市场对比图谱"
+                </p>
+                
+                <div class="rules">
+                    <h3>📋 游戏规则</h3>
+                    <ul>
+                        <li><strong>第一关：期限分类</strong> - 将11种信用工具拖拽到正确的期限类别（短期/中期/长期）</li>
+                        <li><strong>第二关：特征匹配</strong> - 匹配每种工具的核心特征（发行主体、收益率、风险等级）</li>
+                        <li>每题有相应分值，答错不扣分但会记录错误</li>
+                        <li>完成后可查看完整对比表格，检验调研成果</li>
+                    </ul>
+                </div>
+
+                <button class="btn" onclick="startGame()">开始挑战</button>
+            </div>
+
+            <!-- 游戏界面 - 第一关 -->
+            <div class="game-screen" id="gameScreen1">
+                <div class="game-info">
+                    <div class="score-display">得分: <span id="score1">0</span>/60</div>
+                    <div>第一关：期限分类挑战</div>
+                    <div class="timer">⏱️ <span id="timer1">03:00</span></div>
+                </div>
+
+                <div class="game-area">
+                    <div class="tools-pool">
+                        <h3>📦 工具池（拖拽卡片到右侧分类）</h3>
+                        <div class="tools-grid" id="toolsPool">
+                            <!-- 工具卡片将通过JS生成 -->
+                        </div>
+                    </div>
+
+                    <div class="categories-area">
+                        <div class="category-box" data-category="short" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)">
+                            <div class="category-header">
+                                <span class="category-title">🚀 短期信用工具</span>
+                                <span class="category-desc">期限 ≤ 1年</span>
+                            </div>
+                            <div class="dropped-tools" id="shortTools"></div>
+                        </div>
+
+                        <div class="category-box" data-category="medium" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)">
+                            <div class="category-header">
+                                <span class="category-title">⚖️ 中期信用工具</span>
+                                <span class="category-desc">1年 < 期限 ≤ 5年</span>
+                            </div>
+                            <div class="dropped-tools" id="mediumTools"></div>
+                        </div>
+
+                        <div class="category-box" data-category="long" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)">
+                            <div class="category-header">
+                                <span class="category-title">🏛️ 长期信用工具</span>
+                                <span class="category-desc">期限 > 5年</span>
+                            </div>
+                            <div class="dropped-tools" id="longTools"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <button class="btn btn-secondary" onclick="resetLevel1()">重置</button>
+                    <button class="btn btn-success" onclick="submitLevel1()">提交答案</button>
+                </div>
+            </div>
+
+            <!-- 游戏界面 - 第二关 -->
+            <div class="game-screen" id="gameScreen2">
+                <div class="game-info">
+                    <div class="score-display">得分: <span id="score2">0</span>/40</div>
+                    <div>第二关：特征匹配挑战</div>
+                    <div class="timer">⏱️ <span id="timer2">02:00</span></div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 20px; color: #666;">
+                    点击选择工具，然后点击对应的核心特征进行匹配
+                </div>
+
+                <div class="feature-match" id="featureMatch" style="display: block;">
+                    <div class="match-grid" id="matchGrid">
+                        <!-- 匹配项目将通过JS生成 -->
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <button class="btn btn-secondary" onclick="showLevel1()">返回上一关</button>
+                    <button class="btn btn-success" onclick="submitLevel2()">提交答案</button>
+                </div>
+            </div>
+
+            <!-- 结果界面 -->
+            <div class="result-screen" id="resultScreen">
+                <div class="result-icon" id="resultIcon">🏆</div>
+                <h2 class="result-title" id="resultTitle">挑战完成！</h2>
+                <div class="result-score">
+                    <span id="finalScore">0</span>/100
+                </div>
+                <p id="resultFeedback" style="font-size: 1.2em; color: #666; margin-bottom: 30px;"></p>
+
+                <div class="feedback-section">
+                    <h3 style="color: #1e3c72; margin-bottom: 20px;">📊 详细反馈与正确答案</h3>
+                    <div id="feedbackContent"></div>
+                    
+                    <h4 style="margin-top: 30px; margin-bottom: 15px; color: #2c3e50;">完整信用工具对比表（作业参考）</h4>
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>工具名称</th>
+                                <th>期限类型</th>
+                                <th>发行主体</th>
+                                <th>收益率</th>
+                                <th>风险等级</th>
+                                <th>流动性</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn" onclick="restartGame()">重新挑战</button>
+                <button class="btn" style="background: #1e3c72;" onclick="window.print()">打印对比表</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据 - 基于作业要求的三类工具
+        const toolsData = [
+            { id: 1, name: '国库券', category: 'short', issuer: '政府', yield: '较低', risk: '极低', liquidity: '高', desc: '政府发行的短期债券' },
+            { id: 2, name: '大额可转让存单', category: 'short', issuer: '银行', yield: '中等', risk: '低', liquidity: '高', desc: '银行发行的固定面额存款凭证' },
+            { id: 3, name: '商业票据', category: 'short', issuer: '企业', yield: '中高', risk: '中等', liquidity: '中高', desc: '企业发行的无担保短期票据' },
+            { id: 4, name: '银行承兑汇票', category: 'short', issuer: '银行', yield: '中等', risk: '低', liquidity: '高', desc: '银行承诺兑付的汇票' },
+            { id: 5, name: '回购协议', category: 'short', issuer: '金融机构', yield: '较低', risk: '低', liquidity: '高', desc: '短期资金融通协议' },
+            { id: 6, name: '国债(1-5年)', category: 'medium', issuer: '政府', yield: '中等', risk: '极低', liquidity: '高', desc: '中长期国债' },
+            { id: 7, name: '企业债(1-5年)', category: 'medium', issuer: '企业', yield: '较高', risk: '中等', liquidity: '中等', desc: '中期企业债券' },
+            { id: 8, name: '金融债(1-5年)', category: 'medium', issuer: '金融机构', yield: '中高', risk: '低', liquidity: '中高', desc: '银行及非银金融机构发行' },
+            { id: 9, name: '长期国债', category: 'long', issuer: '政府', yield: '中等', risk: '极低', liquidity: '高', desc: '超长期政府债券' },
+            { id: 10, name: '长期企业债', category: 'long', issuer: '企业', yield: '高', risk: '中高', liquidity: '中低', desc: '长期企业融资工具' },
+            { id: 11, name: '长期金融债', category: 'long', issuer: '金融机构', yield: '较高', risk: '低', liquidity: '中等', desc: '长期限金融债券' }
+        ];
+
+        // 特征匹配数据
+        const featureMatchData = [
+            { tool: '国库券', feature: '政府担保，风险极低', type: 'risk' },
+            { tool: '商业票据', feature: '企业发行，无担保', type: 'issuer' },
+            { tool: '大额可转让存单', feature: '银行发行，可流通转让', type: 'feature' },
+            { tool: '长期企业债', feature: '期限>5年，收益较高', type: 'term' }
+        ];
+
+        let currentScore = 0;
+        let level1Score = 0;
+        let level2Score = 0;
+        let timer1, timer2;
+        let timeLeft1 = 180, timeLeft2 = 120;
+        let userClassifications = { short: [], medium: [], long: [] };
+        let selectedTool = null;
+        let matchedPairs = new Set();
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen1').style.display = 'block';
+            initLevel1();
+            startTimer(1);
+        }
+
+        function initLevel1() {
+            const pool = document.getElementById('toolsPool');
+            pool.innerHTML = '';
+            
+            // 打乱顺序
+            const shuffled = [...toolsData].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'tool-card';
+                card.draggable = true;
+                card.id = `tool-${tool.id}`;
+                card.textContent = tool.name;
+                card.dataset.id = tool.id;
+                card.dataset.category = tool.category;
+                
+                card.addEventListener('dragstart', drag);
+                card.addEventListener('click', () => selectTool(card));
+                
+                pool.appendChild(card);
+            });
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.dataset.id);
+            ev.target.classList.add('dragging');
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        function leaveDrop(ev) {
+            ev.currentTarget.classList.remove('drag-over');
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+            
+            const toolId = parseInt(ev.dataTransfer.getData("text"));
+            const category = ev.currentTarget.dataset.category;
+            const tool = toolsData.find(t => t.id === toolId);
+            
+            addToCategory(tool, category);
+            
+            // 移除原卡片
+            const originalCard = document.getElementById(`tool-${toolId}`);
+            if (originalCard) originalCard.remove();
+        }
+
+        function selectTool(card) {
+            // 移动端点击选择逻辑
+            if (selectedTool) {
+                selectedTool.classList.remove('selected');
+            }
+            selectedTool = card;
+            card.classList.add('selected');
+            
+            // 提示用户点击分类区域
+            document.querySelectorAll('.category-box').forEach(box => {
+                box.style.animation = 'pulse 1s infinite';
+            });
+        }
+
+        // 添加点击选择支持
+        document.querySelectorAll('.category-box').forEach(box => {
+            box.addEventListener('click', function() {
+                if (selectedTool) {
+                    const toolId = parseInt(selectedTool.dataset.id);
+                    const category = this.dataset.category;
+                    const tool = toolsData.find(t => t.id === toolId);
+                    addToCategory(tool, category);
+                    selectedTool.remove();
+                    selectedTool = null;
+                    
+                    document.querySelectorAll('.category-box').forEach(b => {
+                        b.style.animation = '';
+                    });
+                }
+            });
+        });
+
+        function addToCategory(tool, category) {
+            const container = document.getElementById(`${category}Tools`);
+            const tag = document.createElement('div');
+            tag.className = 'dropped-tool';
+            tag.innerHTML = `
+                ${tool.name}
+                <button class="remove-btn" onclick="removeFromCategory(${tool.id}, '${category}', this)">×</button>
+            `;
+            tag.id = `dropped-${tool.id}`;
+            container.appendChild(tag);
+            
+            userClassifications[category].push(tool.id);
+        }
+
+        function removeFromCategory(toolId, category, btn) {
+            const index = userClassifications[category].indexOf(toolId);
+            if (index > -1) {
+                userClassifications[category].splice(index, 1);
+            }
+            btn.parentElement.remove();
+            
+            // 放回工具池
+            const tool = toolsData.find(t => t.id === toolId);
+            const pool = document.getElementById('toolsPool');
+            const card = document.createElement('div');
+            card.className = 'tool-card';
+            card.draggable = true;
+            card.id = `tool-${tool.id}`;
+            card.textContent = tool.name;
+            card.dataset.id = tool.id;
+            card.dataset.category = tool.category;
+            card.addEventListener('dragstart', drag);
+            card.addEventListener('click', () => selectTool(card));
+            pool.appendChild(card);
+        }
+
+        function submitLevel1() {
+            clearInterval(timer1);
+            let correct = 0;
+            let total = toolsData.length;
+            
+            // 检查每个分类
+            Object.keys(userClassifications).forEach(cat => {
+                const box = document.querySelector(`[data-category="${cat}"]`);
+                const tools = userClassifications[cat];
+                
+                tools.forEach(toolId => {
+                    const tool = toolsData.find(t => t.id === toolId);
+                    if (tool.category === cat) {
+                        correct++;
+                        const tag = document.getElementById(`dropped-${toolId}`);
+                        if (tag) tag.style.background = 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)';
+                    } else {
+                        const tag = document.getElementById(`dropped-${toolId}`);
+                        if (tag) tag.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+                    }
+                });
+            });
+            
+            level1Score = Math.round((correct / total) * 60);
+            currentScore = level1Score;
+            
+            setTimeout(() => {
+                alert(`第一关完成！\n正确分类：${correct}/${total}\n得分：${level1Score}/60`);
+                document.getElementById('gameScreen1').style.display = 'none';
+                document.getElementById('gameScreen2').style.display = 'block';
+                initLevel2();
+                startTimer(2);
+            }, 1000);
+        }
+
+        function initLevel2() {
+            const grid = document.getElementById('matchGrid');
+            grid.innerHTML = '';
+            
+            // 创建匹配对
+            const pairs = [];
+            featureMatchData.forEach(item => {
+                pairs.push({ text: item.tool, type: 'tool', match: item.feature });
+                pairs.push({ text: item.feature, type: 'feature', match: item.tool });
+            });
+            
+            // 打乱
+            pairs.sort(() => Math.random() - 0.5);
+            
+            pairs.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.textContent = item.text;
+                div.dataset.match = item.match;
+                div.dataset.index = index;
+                div.dataset.type = item.type;
+                div.onclick = () => handleMatchClick(div);
+                grid.appendChild(div);
+            });
+        }
+
+        let firstSelection = null;
+
+        function handleMatchClick(element) {
+            if (element.classList.contains('matched') || element.classList.contains('error')) return;
+            
+            if (!firstSelection) {
+                firstSelection = element;
+                element.classList.add('selected');
+            } else {
+                if (firstSelection === element) {
+                    firstSelection.classList.remove('selected');
+                    firstSelection = null;
+                    return;
+                }
+                
+                // 检查是否匹配
+                if (firstSelection.dataset.match === element.textContent && 
+                    firstSelection.textContent === element.dataset.match) {
+                    // 匹配成功
+                    firstSelection.classList.remove('selected');
+                    firstSelection.classList.add('matched');
+                    element.classList.add('matched');
+                    matchedPairs.add(firstSelection.textContent + element.textContent);
+                    firstSelection = null;
+                    
+                    // 播放成功音效（如果需要）
+                } else {
+                    // 匹配失败
+                    element.classList.add('error');
+                    firstSelection.classList.remove('selected');
+                    setTimeout(() => {
+                        element.classList.remove('error');
+                        firstSelection = null;
+                    }, 500);
+                }
+            }
+        }
+
+        function submitLevel2() {
+            clearInterval(timer2);
+            const correct = matchedPairs.size;
+            const total = featureMatchData.length;
+            level2Score = Math.round((correct / total) * 40);
+            currentScore = level1Score + level2Score;
+            
+            showResults();
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen2').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            document.getElementById('finalScore').textContent = currentScore;
+            
+            // 评价
+            let feedback = '';
+            let icon = '';
+            if (currentScore >= 90) {
+                feedback = '优秀！你对信用工具的分类和特征掌握得非常扎实，可以继续深入研究市场对比！';
+                icon = '🏆';
+            } else if (currentScore >= 70) {
+                feedback = '良好！基本掌握了信用工具的分类，建议回顾错误的部分，完善对比维度。';
+                icon = '🥈';
+            } else {
+                feedback = '需要加强！建议重新阅读调研资料，重点关注期限划分和各类工具的风险收益特征。';
+                icon = '📚';
+            }
+            
+            document.getElementById('resultFeedback').textContent = feedback;
+            document.getElementById('resultIcon').textContent = icon;
+            
+            // 生成详细反馈
+            generateFeedback();
+            
+            // 更新进度条
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function generateFeedback() {
+            const container = document.getElementById('feedbackContent');
+            container.innerHTML = '';
+            
+            // 分类结果反馈
+            const classificationDiv = document.createElement('div');
+            classificationDiv.innerHTML = '<h4 style="margin-bottom: 15px;">分类结果详情：</h4>';
+            
+            toolsData.forEach(tool => {
+                const item = document.createElement('div');
+                item.className = 'feedback-item';
+                
+                // 检查用户是否正确分类
+                let userCat = null;
+                Object.keys(userClassifications).forEach(cat => {
+                    if (userClassifications[cat].includes(tool.id)) userCat = cat;
+                });
+                
+                const isCorrect = userCat === tool.category;
+                item.className = `feedback-item ${isCorrect ? 'correct' : 'wrong'}`;
+                
+                const catText = { short: '短期', medium: '中期', long: '长期' };
+                item.innerHTML = `
+                    <span style="font-size: 1.2em;">${isCorrect ? '✓' : '✗'}</span>
+                    <div>
+                        <strong>${tool.name}</strong> - 正确分类：${catText[tool.category]}
+                        ${!isCorrect && userCat ? `<br><small>你的选择：${catText[userCat]}</small>` : ''}
+                        ${!userCat ? '<br><small>未分类</small>' : ''}
+                    </div>
+                `;
+                classificationDiv.appendChild(item);
+            });
+            
+            container.appendChild(classificationDiv);
+            
+            // 填充详细表格
+            const tbody = document.getElementById('detailTableBody');
+            tbody.innerHTML = '';
+            toolsData.forEach(tool => {
+                const catClass = `badge-${tool.category}`;
+                const catText = { short: '短期', medium: '中期', long: '长期' };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${tool.name}</strong></td>
+                    <td><span class="badge ${catClass}">${catText[tool.category]}</span></td>
+                    <td>${tool.issuer}</td>
+                    <td>${tool.yield}</td>
+                    <td>${tool.risk}</td>
+                    <td>${tool.liquidity}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function startTimer(level) {
+            if (level === 1) {
+                timer1 = setInterval(() => {
+                    timeLeft1--;
+                    const min = Math.floor(timeLeft1 / 60);
+                    const sec = timeLeft1 % 60;
+                    document.getElementById('timer1').textContent = 
+                        `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+                    
+                    if (timeLeft1 <= 0) {
+                        clearInterval(timer1);
+                        submitLevel1();
+                    }
+                }, 1000);
+            } else {
+                timer2 = setInterval(() => {
+                    timeLeft2--;
+                    const min = Math.floor(timeLeft2 / 60);
+                    const sec = timeLeft2 % 60;
+                    document.getElementById('timer2').textContent = 
+                        `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+                    
+                    if (timeLeft2 <= 0) {
+                        clearInterval(timer2);
+                        submitLevel2();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetLevel1() {
+            userClassifications = { short: [], medium: [], long: [] };
+            document.getElementById('shortTools').innerHTML = '';
+            document.getElementById('mediumTools').innerHTML = '';
+            document.getElementById('longTools').innerHTML = '';
+            initLevel1();
+        }
+
+        function showLevel1() {
+            document.getElementById('gameScreen2').style.display = 'none';
+            document.getElementById('gameScreen1').style.display = 'block';
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        // 添加脉冲动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.02); box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
